@@ -10,9 +10,9 @@ $runtimeCopy = Join-Path $buildRoot 'runtime'
 $packageRoot = Join-Path $buildRoot 'package'
 $distRoot = Join-Path $installerRoot 'dist'
 $reportRoot = Join-Path $installerRoot 'reports'
-$outputName = 'PS-AI-Image-Hub-Setup-v1.1.0.exe'
+$outputName = 'PS-AI-Image-Hub-Setup-v1.1.1.exe'
 $outputPath = Join-Path $distRoot $outputName
-$debugOutputName = 'PS-AI-Image-Hub-Setup-v1.1.0-Debug.exe'
+$debugOutputName = 'PS-AI-Image-Hub-Setup-v1.1.1-Debug.exe'
 $debugOutputPath = Join-Path $distRoot $debugOutputName
 
 function Get-TreeStats([string]$Root) {
@@ -73,7 +73,7 @@ $metadata = [ordered]@{
   extensionId = Match-One '<Extension\s+Id="([^"]+)"'
   extensionVersion = Match-One '<Extension\s+Id="[^"]+"\s+Version="([^"]+)"'
   hostRange = Match-One '<Host\s+Name="PHSP"\s+Version="([^"]+)"'
-  versionLabel = 'v1.1.0'
+  versionLabel = 'v1.1.1'
 }
 $metadata | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $buildRoot 'metadata.json') -Encoding UTF8
 
@@ -105,7 +105,7 @@ $report = @"
 
 - Build date: $(Get-Date -Format o)
 - Public installer technology: CMD launcher + Windows PowerShell transactional installer
-- Installer version: v1.1.0 / $compatVersion
+- Installer version: v1.1.1 / $compatVersion
 - Compat source path: $stagingRoot
 - Display name: $displayName
 - Bundle ID: $bundleId
@@ -202,7 +202,7 @@ $report = @"
 
 - Build date: $(Get-Date -Format o)
 - Installer technology: Windows IExpress + Windows PowerShell transactional installer (Inno Setup/NSIS unavailable locally)
-- Installer version: v1.1.0 / $compatVersion
+- Installer version: v1.1.1 / $compatVersion
 - Compat source path: $stagingRoot
 - Compat version: $compatVersion
 - Display name: $displayName

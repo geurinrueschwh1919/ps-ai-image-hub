@@ -91,6 +91,7 @@
   }
 
   function mapOpenAIImageSize(aspectRatio) {
+    if (aspectRatio === "auto") return "auto";
     if (aspectRatio === "1:1") return "1024x1024";
     var parts = String(aspectRatio || "").split(":").map(Number);
     if (parts.length === 2 && parts[0] > parts[1]) return "1536x1024";
@@ -98,9 +99,33 @@
     return "1024x1024";
   }
 
+  function joinOpenAIUrl(baseUrl, endpointPath) {
+    var base = String(baseUrl || "").trim().replace(/\/+$/, "");
+    var endpoint = String(endpointPath || "").trim();
+    // Accept both site-root and OpenAI SDK-style versioned base URLs.
+    // Preserve absolute endpoints and every non-overlapping custom path.
+    if (/\/v1$/i.test(base) && /^\/?v1\//i.test(endpoint)) endpoint = endpoint.replace(/^\/?v1\//i, "");
+    return joinUrl(base, endpoint);
+  }
+
   function buildOpenAICompatibleHttpRequest(request, config, apiKey) {
+    var inputs=imageInputs.orderedImageInputs(request.imageInputs || {mainImage:request.mainImage,referenceImages:request.referenceImages||request.references});
+    if(inputs.length){
+      var form=new FormData(),headers=buildHeaders(config,apiKey);
+      delete headers["Content-Type"];
+      form.append("model",request.modelId);form.append("prompt",request.prompt);form.append("n",String(request.count||1));form.append("size",mapOpenAIImageSize(request.aspectRatio));form.append("output_format","png");
+      inputs.forEach(function(image,index){
+        var value=String(image.base64||image.apiValue||""),mime=String(image.mimeType||"image/png");
+        var match=value.match(/^data:([^;,]+);base64,([\s\S]+)$/i);if(match){mime=match[1];value=match[2];}
+        if(!/^(image\/png|image\/jpeg|image\/webp)$/.test(mime)||!value||! /^[A-Za-z0-9+/]*={0,2}$/.test(value))throw new AppError(ErrorCodes.UNSUPPORTED_IMAGE_FILE,"Image edit requires a supported Base64 image.");
+        var binary;try{binary=atob(value);}catch(error){throw new AppError(ErrorCodes.UNSUPPORTED_IMAGE_FILE,"Invalid image Base64.");}
+        var bytes=new Uint8Array(binary.length);for(var i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+        form.append(inputs.length>1?"image[]":"image",new Blob([bytes],{type:mime}),"input-"+index+(mime==="image/png"?".png":mime==="image/webp"?".webp":".jpg"));
+      });
+      return {url:joinOpenAIUrl(config.baseUrl,config.imageEndpointPath||"/v1/images/edits"),method:"POST",headers:headers,body:form};
+    }
     return {
-      url: joinUrl(config.baseUrl, config.endpointPath),
+      url: joinOpenAIUrl(config.baseUrl, config.endpointPath),
       method: "POST",
       headers: buildHeaders(config, apiKey),
       body: JSON.stringify({

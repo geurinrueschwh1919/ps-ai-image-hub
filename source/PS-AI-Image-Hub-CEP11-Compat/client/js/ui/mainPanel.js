@@ -404,7 +404,7 @@
       var provider = this.providerManager.getProvider(this.providerSelect.value), model = provider && provider.getModel(this.modelSelector.getValue());
       var previousRatio = this.aspectRatio.value;
       var ratios = model && model.supportedAspectRatios && model.supportedAspectRatios.length ? model.supportedAspectRatios.slice() : ["1:1", "4:3", "3:4", "16:9", "9:16"];
-      if (provider && provider.id === "grs") {
+      if (provider && (provider.id === "grs" || provider.type === "openai-compatible")) {
         ratios.unshift({ value: FOLLOW_CANVAS, label: this.t("followCurrentCanvas") });
         if (this.references.length) ratios.unshift({ value: FOLLOW_REFERENCE, label: this.t("followReference") });
         if (this.mainImage) ratios.unshift({ value: FOLLOW_MAIN, label: this.t("followMainImage") });
@@ -459,6 +459,8 @@
     }
 
     async resolveRequestedAspectRatio(model) {
+      var provider = this.providerManager.getProvider(this.providerSelect.value);
+      if (provider && provider.type === "openai-compatible" && [FOLLOW_MAIN, FOLLOW_REFERENCE, FOLLOW_CANVAS].indexOf(this.aspectRatio.value) !== -1) return "auto";
       if (!model || !model.supportedAspectRatios || !model.supportedAspectRatios.length) return this.aspectRatio.value;
       if (this.aspectRatio.value === FOLLOW_REFERENCE) {
         var reference = this.references[0];

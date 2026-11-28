@@ -25,6 +25,7 @@
       type: String(source.type || "generic-rest").trim(),
       baseUrl: String(source.baseUrl || "").trim(),
       endpointPath: String(source.endpointPath || "").trim(),
+      imageEndpointPath: String(source.imageEndpointPath || "/v1/images/edits").trim(),
       modelId: String(source.modelId || "").trim(),
       models: models.normalizeModelList(source.models, source.modelId),
       authType: String(source.authType || "bearer").trim(),

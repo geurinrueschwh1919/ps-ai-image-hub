@@ -62,6 +62,10 @@ test("Provider payload implementation is unchanged apart from namespace and scop
     let compatSource = fs.readFileSync(path.join(providerDirectory, name), "utf8")
       .replace(/\r\n/g, "\n")
       .replace(/PSAIImageHubCompat/g, "PSAIHub");
+    if (name === "openAICompatibleProvider.js") compatSource = compatSource.replace("supportsTextToImage: true, supportsImageToImage: true, supportsMultipleReferences: true,", "supportsTextToImage: true,");
+    if (name === "openAICompatibleProvider.js") compatSource = compatSource.replace(/      httpRequest\.diagnostics = .*\n/, "");
+    if (name === "openAICompatibleProvider.js") compatSource = compatSource.replace("async generate(request, options)", "async generate(request)").replace(/      httpRequest\.(timeout|timeoutContext|cancellationToken) = .*\n/g, "");
+    if (name === "providerConfig.js") compatSource = compatSource.replace(/      imageEndpointPath:.*\n/, "");
     if (verifiedUrlMimeFiles.includes(name)) compatSource = compatSource.replace(/mimeType: null/g,
       name === "asyncTaskProvider.js" ? "mimeType: mimeType" : 'mimeType: "image/png"');
     if (scopedBailianHotfixFiles.has(name)) {

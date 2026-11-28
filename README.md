@@ -1,5 +1,7 @@
 # PS AI Image Hub
 
+当前版本：**v1.1.1**。修复自定义 OpenAI-Compatible 服务的图片、画布、选区和参考图上传；详情见 [更新日志](CHANGELOG.md)。
+
 > **重要：这是 CEP 11 版本，仅面向 Photoshop 23.x、24.x、25.x。Photoshop 26.x 及更高版本不受支持，请勿安装。**
 
 ## 支持范围

@@ -15,7 +15,7 @@
       var normalized = configs.normalizeProviderConfig(config);
       super({ id: normalized.id, displayName: normalized.displayName, type: normalized.type,
         models: normalized.models,
-        capabilities: { supportsTextToImage: true, supportsAspectRatio: true, supportsCustomModels: true } });
+        capabilities: { supportsTextToImage: true, supportsImageToImage: true, supportsMultipleReferences: true, supportsAspectRatio: true, supportsCustomModels: true } });
       this.config = normalized;
       this.apiClient = dependencies.apiClient;
       this.secretStore = dependencies.secretStore;
@@ -27,9 +27,13 @@
       configs.requireValidProviderConfig(this.config, this.config.authType === "none" || !!this.apiKey());
       return Promise.resolve({ ok: true, mode: "configuration-only" });
     }
-    async generate(request) {
+    async generate(request, options) {
       configs.requireValidProviderConfig(this.config, this.config.authType === "none" || !!this.apiKey());
       var httpRequest = builders.buildOpenAICompatibleHttpRequest(request, this.config, this.apiKey());
+      httpRequest.timeout = 600000;
+      httpRequest.timeoutContext = "generation";
+      httpRequest.cancellationToken = options && options.cancellationToken;
+      httpRequest.diagnostics = { provider: this.id, model: request.modelId, stage: "submit" };
       return this.apiClient.requestJson(httpRequest.url, httpRequest);
     }
     extractImages(response) {

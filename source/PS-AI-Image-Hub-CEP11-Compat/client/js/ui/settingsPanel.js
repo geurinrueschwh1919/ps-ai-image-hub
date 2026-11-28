@@ -20,6 +20,7 @@
       providerType: true,
       baseUrl: true,
       endpoint: true,
+      imageEndpoint: type === "openai-compatible",
       apiKey: true,
       modelId: type !== "generic-rest",
       modelList: type === "generic-rest",
@@ -131,6 +132,7 @@
             <label class="provider-field" data-field="providerType" for="provider-type">${this.helpLabel("providerType", "helpProviderType", "provider-type")}<select id="provider-type" aria-describedby="provider-type-description"><option value="openai-compatible">OpenAI-Compatible</option><option value="generic-rest">Generic REST</option><option value="async-task">Async Task API</option></select></label>
             <label class="provider-field" data-field="baseUrl" for="provider-base-url">${this.helpLabel("baseUrl", "helpBaseUrl", "provider-base-url")}<input id="provider-base-url" type="text" placeholder="https://api.openai.com" aria-describedby="provider-base-url-description" /></label>
             <label class="provider-field" data-field="endpoint" for="provider-endpoint"><span class="dynamic-endpoint-label">${this.helpLabel("endpoint", "helpEndpoint", "provider-endpoint")}</span><input id="provider-endpoint" type="text" placeholder="/v1/images/generations" aria-describedby="provider-endpoint-description" /></label>
+            <label class="provider-field" data-field="imageEndpoint" for="provider-image-endpoint">${this.helpLabel("imageEditEndpoint", "helpImageEditEndpoint", "provider-image-endpoint")}<input id="provider-image-endpoint" type="text" value="/v1/images/edits" aria-describedby="provider-image-endpoint-description" /><span class="muted">${this.t("imageEditEndpointHint")}</span></label>
             <label class="provider-field" data-field="apiKey" for="provider-api-key">${this.helpLabel("apiKey", "helpApiKey", "provider-api-key")}<input id="provider-api-key" type="password" placeholder="${this.t("apiKeyPlaceholder")}" autocomplete="off" aria-describedby="provider-api-key-description" /><span class="inline-check"><input id="provider-remember-key" type="checkbox" /> ${this.t("rememberApiKey")}</span><small class="muted">${this.t("rememberApiKeyHint")}</small><span class="secret-status-row"><span id="provider-key-status" class="muted"></span><button id="provider-clear-key" class="compact-button" type="button" hidden>${this.t("clearSavedApiKey")}</button></span></label>
             <label class="provider-field" data-field="modelId" for="provider-model">${this.helpLabel("modelId", "helpModelId", "provider-model")}<input id="provider-model" type="text" placeholder="gpt-image-1" aria-describedby="provider-model-description" /></label>
             <div class="provider-field model-manager" data-field="modelList">
@@ -205,7 +207,7 @@
           <div class="storage-actions"><button id="refresh-storage" type="button">${this.t("refreshStorage")}</button><button id="reload-plugin-ui" class="reload-plugin-button" type="button">${this.t("reloadPluginUi")}</button><small class="muted">${this.t("reloadPluginUiHelp")}</small><div class="storage-action-group"><span class="storage-action-heading">${this.t("storageImageCacheActions")}</span><button id="clear-temp-cache" type="button">${this.t("clearTemporaryInputs")}</button><button id="clear-recovery-images" type="button">${this.t("clearRecoveryImages")}</button><button id="clear-download-cache" type="button">${this.t("clearDownloadCache")}</button><button id="clear-history-images" type="button">${this.t("clearHistoryImages")}</button></div><div class="storage-action-group storage-danger-group"><span class="storage-action-heading">${this.t("storageDangerActions")}</span><button id="clear-all-image-cache" class="danger-button" type="button">${this.t("clearAllImageCache")}</button><button id="clear-recovery-records" class="danger-button" type="button">${this.t("clearRecoveryRecords")}</button></div></div>
           <div id="storage-message" class="muted"></div>
         </div></details>
-        <footer class="settings-version">V1.1.0</footer>
+        <footer class="settings-version">V1.1.1</footer>
         <div id="provider-tooltip" class="help-tooltip" role="tooltip" hidden></div>`;
 
       this.basicDisclosure = this.container.querySelector("#settings-basic-disclosure");
@@ -572,6 +574,7 @@
       this.editingId = root.PSAIImageHubCompat.createProviderId();
       this.field("provider-name").value = "";
       this.field("provider-type").value = "openai-compatible";
+      this.field("provider-image-endpoint").value = "/v1/images/edits";
       ["provider-base-url", "provider-endpoint", "provider-api-key", "provider-custom-header", "provider-model", "provider-response-path", "provider-template", "provider-polling-endpoint", "provider-polling-path"].forEach((id) => { this.field(id).value = ""; });
       this.field("provider-remember-key").checked = false;
       this.field("provider-api-key").setAttribute("data-key-state", root.PSAIImageHubCompat.KEY_UNCHANGED);
@@ -595,7 +598,7 @@
       this.setGrsMode(false);
       this.editingId = config.id;
       var values = { "provider-name": config.displayName, "provider-type": config.type, "provider-base-url": config.baseUrl,
-        "provider-endpoint": config.endpointPath, "provider-auth-type": config.authType, "provider-custom-header": config.customHeaderName,
+        "provider-endpoint": config.endpointPath, "provider-image-endpoint": config.imageEndpointPath || "/v1/images/edits", "provider-auth-type": config.authType, "provider-custom-header": config.customHeaderName,
         "provider-model": config.modelId, "provider-result-type": config.resultType, "provider-response-path": config.responsePath,
         "provider-template": config.requestBodyTemplate, "provider-polling-endpoint": config.pollingEndpoint, "provider-polling-path": config.pollingResultPath };
       Object.keys(values).forEach((id) => { this.field(id).value = values[id] || ""; });
@@ -613,7 +616,7 @@
       var modelId = providerType === "generic-rest" ? managedModels[0] && managedModels[0].id || "" : this.field("provider-model").value;
       return root.PSAIImageHubCompat.normalizeProviderConfig({ id: this.editingId, displayName: this.field("provider-name").value,
         type: providerType, baseUrl: this.field("provider-base-url").value,
-        endpointPath: this.field("provider-endpoint").value, authType: this.field("provider-auth-type").value,
+        endpointPath: this.field("provider-endpoint").value, imageEndpointPath: this.field("provider-image-endpoint").value, authType: this.field("provider-auth-type").value,
         customHeaderName: this.field("provider-custom-header").value, modelId: modelId, models: managedModels,
         resultType: this.field("provider-result-type").value, responsePath: this.field("provider-response-path").value,
         requestBodyTemplate: this.field("provider-template").value, pollingEndpoint: this.field("provider-polling-endpoint").value,

@@ -294,3 +294,14 @@ Phase 10Q adds no Photoshop DOM, ExtendScript, Manifest, Provider protocol, imag
 | Stable/Dev channels | Development-only Node scripts outside runtime staging | Dev is hash-checked against source. Stable is changed only by an explicit promote command after integrity and regression pass. |
 
 No Photoshop 2025+ API is introduced, so Photoshop 2024 requires no new fallback.
+
+## Custom OpenAI-Compatible image editing hotfix
+
+OpenAI-Compatible providers advertise image/multiple-reference capability and send input files through the configured image edit endpoint (default /v1/images/edits), preserving text-only JSON generation. Multipart uses native CEF88 FormData/Blob/atob; Content-Type is omitted so XHR generates the boundary. No Photoshop API or additional runtime/dependency added.
+Primary protocol source: https://developers.openai.com/api/reference/resources/images/methods/edit . This documents the standard protocol, not 4Router-specific compatibility. No real API was called.
+
+Photoshop2024/25.x checklist: existing custom service after restart should enable main/reference local/canvas/selection according to host capabilities. Upload a selection and reference, verify resulting edit; verify text-only generation remains available. Confirm custom edit endpoint saves/reloads; unsupported service/model should surface the HTTP error without retry or silent image loss. Check source stays unchanged and result import retains selected-region coordinates. Remote service end-to-end remains pending manual verification.
+
+OpenAI-compatible URL follow-up: accept both root and /v1 Base URLs without repeating the /v1 prefix on generation/edit requests. No new Photoshop APIs. Photoshop 2024 manual check: repeat canvas/selection upload with each Base URL form and confirm a single /v1 in the request path; validate real service success separately.
+
+Custom OpenAI generation follow-up: synchronous generation uses 600000 ms XHR budget and existing cancellation subscription. Follow-main/canvas/reference uses documented size auto (https://developers.openai.com/api/docs/guides/image-generation); exact import size still uses existing match-main-size preference. No new Photoshop or host API. PS 2024 checklist: select a canvas/selection, verify follow-main entry, enable Settings match-main-size, generate/cancel, inspect result placement and dimensions. Real service success is not covered by mocks.

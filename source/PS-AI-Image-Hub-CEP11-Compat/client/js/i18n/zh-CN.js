@@ -528,6 +528,9 @@
     ,diagnosticStage_download: "图片下载"
     ,diagnosticStage_import: "Photoshop 导入"
     ,diagnosticStage_unknown: "未知阶段"
+    ,helpImageEditEndpoint: "有主图或参考图时，插件使用这个路径上传图片并生成编辑结果；“当前画布”和“当前选区”也属于主图或参考图。标准 OpenAI 图片编辑路径是 /v1/images/edits，没有输入图片时使用上面的 Endpoint 路径。路径与 Base URL 自动拼接。第三方平台必须支持对应的图片编辑协议，具体路径以该平台文档为准，不能仅因标注 OpenAI 兼容就保证支持。"
+    ,imageEditEndpoint: "图片编辑 Endpoint（主图／参考图）"
+    ,imageEditEndpointHint: "使用标准 OpenAI multipart 图片编辑协议；第三方路径以服务文档为准，不自动切换协议或重试。"
   };
 }(typeof globalThis !== "undefined" ? globalThis : this));
 

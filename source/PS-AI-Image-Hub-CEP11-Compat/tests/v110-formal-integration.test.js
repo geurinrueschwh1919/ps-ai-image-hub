@@ -5,13 +5,13 @@ const {HistoryStore}=require("../client/js/storage/historyStore");
 const {ProviderStore}=require("../client/js/storage/providerStore");
 const {UiStateStore}=require("../client/js/storage/uiStateStore");
 function texts(dir){let result=[];for(const e of fs.readdirSync(path.join(root,dir),{withFileTypes:true})){const p=dir+"/"+e.name;if(e.isDirectory())result=result.concat(texts(p));else if(/\.(?:js|jsx|xml|html)$/.test(p))result.push(read(p));}return result.join("\n");}
-test("formal v1.1.0 panel manifest packages and fallback diagnostics agree",()=>{
- const manifest=read("CSXS/manifest.xml");assert.match(manifest,/ExtensionBundleVersion="1.1.0"/);assert.match(manifest,/panel" Version="1.1.0"/);
+test("formal v1.1.1 panel manifest packages and fallback diagnostics agree",()=>{
+ const manifest=read("CSXS/manifest.xml");assert.match(manifest,/ExtensionBundleVersion="1.1.1"/);assert.match(manifest,/panel" Version="1.1.1"/);
  assert.doesNotMatch(read("client/js/ui/mainPanel.js"),/class="app-header"|class="phase-badge"/);
- assert.match(read("client/js/ui/settingsPanel.js"),/<footer class="settings-version">V1.1.0<\/footer>/);
- assert.equal(JSON.parse(read("package.json")).version,"1.1.0");
- assert.match(read("client/js/compat/cepCompatibility.js"),/version: "1.1.0"/);
- assert.match(read("client/js/compat/hostCompatibility.js"),/extensionVersion: "1.1.0"/);
+ assert.match(read("client/js/ui/settingsPanel.js"),/<footer class="settings-version">V1.1.1<\/footer>/);
+ assert.equal(JSON.parse(read("package.json")).version,"1.1.1");
+ assert.match(read("client/js/compat/cepCompatibility.js"),/version: "1.1.1"/);
+ assert.match(read("client/js/compat/hostCompatibility.js"),/extensionVersion: "1.1.1"/);
 });
 test("official runtime excludes Lab identity, Effects Lab, Glow and Color Fusion",()=>{
  const text=texts("client")+texts("host")+texts("CSXS");

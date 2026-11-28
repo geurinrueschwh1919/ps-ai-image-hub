@@ -495,6 +495,9 @@
     ,diagnosticStage_download: "Image download"
     ,diagnosticStage_import: "Photoshop import"
     ,diagnosticStage_unknown: "Unknown stage"
+    ,helpImageEditEndpoint: "Used to upload a main image or reference images for image editing, including images taken from the current canvas or selection. The standard OpenAI image edit path is /v1/images/edits. Requests without input images use the Endpoint above. This path is joined to Base URL. Third-party services must support the image editing protocol; follow their documentation. OpenAI-compatible text APIs do not necessarily support image editing."
+    ,imageEditEndpoint: "Image edit endpoint"
+    ,imageEditEndpointHint: "Standard OpenAI multipart image editing; confirm third-party endpoint compatibility. No automatic protocol fallback."
   };
 }(typeof globalThis !== "undefined" ? globalThis : this));
 
